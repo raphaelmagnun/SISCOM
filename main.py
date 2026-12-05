@@ -42,6 +42,5 @@ def main():
         except ValueError as erro:
             print(f"[{descricao}] Bloqueado corretamente -> {erro}")
 
-
 if __name__ == "__main__":
     main()
