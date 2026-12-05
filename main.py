@@ -1,36 +1,47 @@
-from models import Categoria, Produto, Fornecedor, MovimentoEstoque
+from models.categoria import Categoria
+from models.fornecedor import Fornecedor
+from models.produto import Produto
+from models.produto_com_garantia import ProdutoComGarantia
+from models.movimento_estoque import MovimentoEstoque
 
-#Criando categorias
-categoria1 = Categoria("Eletrônicos", "Produtos eletrônicos e gadgets")
-categoria2 = Categoria("Papelaria", "Materiais Escolares")
-categoria3 = Categoria("Informática", "Acessórios e equipamentos")
 
-#Cadastrando fornecedores
-fornecedor1 = Fornecedor("Fornecedor A", "Rua A, 123", "(11) 1234-5678")
-fornecedor2 = Fornecedor("Fornecedor B", "Rua B, 456", "(11) 9876-5432")
+def main():
+    cat_perifericos = Categoria("Periféricos", "Teclados, mouses e acessórios")
+    forn_tech = Fornecedor("Tech Distribuidora", "(27) 99999-0000", "contato@techdist.com")
 
-#Cadastrando produtos
-produto1 = Produto("Notebook", 10, 5000.00, categoria1, fornecedor1)
-produto2 = Produto("Caneta", 100, 2.50, categoria2, fornecedor2)
-produto3 = Produto("Teclado", 20, 150.00, categoria3, fornecedor1)
+    mouse = Produto("Mouse Óptico", 75.0, 4, cat_perifericos, forn_tech)
+    notebook = ProdutoComGarantia("Notebook 15\"", 3200.0, 8, cat_perifericos, forn_tech, 12)
 
-#Exibindo informações dos produtos
-print(produto1.apresentar())
-print(produto2.apresentar())
-print(produto3.apresentar())
+    print("=== POLIMORFISMO COM apresentar() ===")
+    catalogo = [mouse, notebook]
+    for item in catalogo:
+        print(item.apresentar())
+        print(f"Estoque baixo? {'Sim' if item.esta_com_estoque_baixo() else 'Não'}\n")
 
-#Movimentos de estoque
-movimento1 = MovimentoEstoque("entrada", 5, "2024-06-01", produto1)
-movimento2 = MovimentoEstoque("saida", 10, "2024-06-02", produto2)
+    print("=== MOVIMENTAÇÕES DE ESTOQUE ===")
+    mov1 = MovimentoEstoque("entrada", 6, "2026-12-03", mouse)
+    print(mov1.executar())
+    print("Resumo:", mov1.resumo_linha())
 
-#Executando movimentos de estoque
-try:
-    movimento1.executar()
-    movimento2.executar()
-except Exception as e:
-    print(f"Erro ao executar movimento de estoque: {e}")
+    mov2 = MovimentoEstoque("SAIDA", 3, "2026-12-03", notebook)
+    print(mov2.executar())
+    print("Resumo:", mov2.resumo_linha())
 
-#Exibindo informações dos produtos após os movimentos de estoque
-print(produto1.apresentar())
-print(produto2.apresentar())
-print(produto3.apresentar())
+    print("\n=== TESTES DE INTEGRIDADE (TRY / EXCEPT) ===")
+    casos_invalidos = [
+        ("Preço negativo", lambda: setattr(mouse, "preco", -10.0)),
+        ("Estoque negativo", lambda: setattr(mouse, "estoque", -1)),
+        ("Garantia negativa", lambda: setattr(notebook, "meses_garantia", -6)),
+        ("Tipo de movimento inválido", lambda: MovimentoEstoque("devolucao", 1, "2026-12-03", mouse)),
+        ("Saída maior que o estoque", lambda: MovimentoEstoque("saida", 999, "2026-12-03", mouse).executar()),
+    ]
+
+    for descricao, acao in casos_invalidos:
+        try:
+            acao()
+        except ValueError as erro:
+            print(f"[{descricao}] Bloqueado corretamente -> {erro}")
+
+
+if __name__ == "__main__":
+    main()
